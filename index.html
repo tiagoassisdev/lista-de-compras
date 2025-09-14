@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Compras</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #4e54c8;
+            color: white;
+            text-align: center;
+            padding: 25px 20px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .input-section {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .input-group input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            border-color: #4e54c8;
+        }
+        
+        .input-group button {
+            background: #4e54c8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .input-group button:hover {
+            background: #3a3eb3;
+        }
+        
+        .shopping-list {
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .shopping-list h2 {
+            margin-bottom: 15px;
+            color: #343a40;
+            font-size: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        #items {
+            list-style: none;
+        }
+        
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            animation: fadeIn 0.5s;
+            transition: transform 0.2s;
+        }
+        
+        .item:hover {
+            transform: translateX(5px);
+            background: #e9ecef;
+        }
+        
+        .item .text {
+            flex: 1;
+            font-size: 16px;
+            color: #495057;
+            word-break: break-word;
+        }
+        
+        .item .actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .item .actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+        
+        .item .actions .delete-btn {
+            color: #dc3545;
+        }
+        
+        .item .actions .delete-btn:hover {
+            color: #bd2130;
+        }
+        
+        .item .actions .edit-btn {
+            color: #ffc107;
+        }
+        
+        .item .actions .edit-btn:hover {
+            color: #e0a800;
+        }
+        
+        .item .actions .complete-btn {
+            color: #28a745;
+        }
+        
+        .item .actions .complete-btn:hover {
+            color: #218838;
+        }
+        
+        .completed {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 50px;
+            margin-bottom: 15px;
+            color: #adb5bd;
+        }
+        
+        .stats {
+            padding: 15px 20px;
+            background: #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #6c757d;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 500px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            .header {
+                padding: 20px 15px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .input-group button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-shopping-cart"></i> Lista de Compras</h1>
+            <p>Adicione itens à sua lista e marque como comprados</p>
+        </div>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <input type="text" id="itemInput" placeholder="Digite um item...">
+                <button id="addButton"><i class="fas fa-plus"></i> Adicionar</button>
+            </div>
+        </div>
+        
+        <div class="shopping-list">
+            <h2>Itens para comprar</h2>
+            <ul id="items"></ul>
+            <div id="emptyState" class="empty-state">
+                <i class="fas fa-clipboard-list"></i>
+                <p>Sua lista de compras está vazia</p>
+                <p>Adicione itens acima para começar</p>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <span id="totalItems">Total: 0 itens</span>
+            <span id="completedItems">Comprados: 0 itens</span>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const itemInput = document.getElementById('itemInput');
+            const addButton = document.getElementById('addButton');
+            const itemsList = document.getElementById('items');
+            const emptyState = document.getElementById('emptyState');
+            const totalItemsSpan = document.getElementById('totalItems');
+            const completedItemsSpan = document.getElementById('completedItems');
+            
+            let items = JSON.parse(localStorage.getItem('shoppingItems')) || [];
+            let editMode = false;
+            let editItemId = null;
+            
+            // Renderizar itens ao carregar a página
+            renderItems();
+            updateStats();
+            
+            // Adicionar item
+            addButton.addEventListener('click', addItem);
+            itemInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addItem();
+                }
+            });
+            
+            function addItem() {
+                const itemText = itemInput.value.trim();
+                
+                if (itemText === '') {
+                    alert('Por favor, digite um item!');
+                    return;
+                }
+                
+                if (editMode) {
+                    // Modo de edição
+                    const itemIndex = items.findIndex(item => item.id === editItemId);
+                    if (itemIndex !== -1) {
+                        items[itemIndex].text = itemText;
+                    }
+                    editMode = false;
+                    editItemId = null;
+                    addButton.innerHTML = '<i class="fas fa-plus"></i> Adicionar';
+                } else {
+                    // Adicionar novo item
+                    const newItem = {
+                        id: Date.now(),
+                        text: itemText,
+                        completed: false
+                    };
+                    items.push(newItem);
+                }
+                
+                // Salvar e atualizar
+                saveItems();
+                renderItems();
+                updateStats();
+                itemInput.value = '';
+                itemInput.focus();
+            }
+            
+            function renderItems() {
+                if (items.length === 0) {
+                    emptyState.style.display = 'block';
+                    itemsList.style.display = 'none';
+                    return;
+                }
+                
+                emptyState.style.display = 'none';
+                itemsList.style.display = 'block';
+                
+                itemsList.innerHTML = '';
+                
+                items.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'item';
+                    li.dataset.id = item.id;
+                    
+                    if (item.completed) {
+                        li.classList.add('completed');
+                    }
+                    
+                    li.innerHTML = `
+                        <span class="text">${item.text}</span>
+                        <div class="actions">
+                            <button class="complete-btn" title="Marcar como comprado">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="edit-btn" title="Editar item">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="delete-btn" title="Excluir item">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    
+                    itemsList.appendChild(li);
+                });
+                
+                // Adicionar event listeners aos botões
+                document.querySelectorAll('.complete-btn').forEach(btn => {
+                    btn.addEventListener('click', toggleComplete);
+                });
+                
+                document.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', editItem);
+                });
+                
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', deleteItem);
+                });
+            }
+            
+            function toggleComplete(e) {
+                const itemId = parseInt(e.target.closest('.item').dataset.id);
+                const itemIndex = items.findIndex(item => item.id === itemId);
+                
+                if (itemIndex !== -1) {
+                    items[itemIndex].completed = !items[itemIndex].completed;
+                    saveItems();
+                    renderItems();
+                    updateStats();
+                }
+            }
+            
+            function editItem(e) {
+                const itemId = parseInt(e.target.closest('.item').dataset.id);
+                const itemIndex = items.findIndex(item => item.id === itemId);
+                
+                if (itemIndex !== -1) {
+                    itemInput.value = items[itemIndex].text;
+                    itemInput.focus();
+                    editMode = true;
+                    editItemId = itemId;
+                    addButton.innerHTML = '<i class="fas fa-save"></i> Salvar';
+                }
+            }
+            
+            function deleteItem(e) {
+                if (!confirm('Tem certeza que deseja excluir este item?')) {
+                    return;
+                }
+                
+                const itemId = parseInt(e.target.closest('.item').dataset.id);
+                items = items.filter(item => item.id !== itemId);
+                saveItems();
+                renderItems();
+                updateStats();
+            }
+            
+            function saveItems() {
+                localStorage.setItem('shoppingItems', JSON.stringify(items));
+            }
+            
+            function updateStats() {
+                const totalItems = items.length;
+                const completedItems = items.filter(item => item.completed).length;
+                
+                totalItemsSpan.textContent = `Total: ${totalItems} itens`;
+                completedItemsSpan.textContent = `Comprados: ${completedItems} itens`;
+            }
+        });
+    </script>
+</body>
+</html>
